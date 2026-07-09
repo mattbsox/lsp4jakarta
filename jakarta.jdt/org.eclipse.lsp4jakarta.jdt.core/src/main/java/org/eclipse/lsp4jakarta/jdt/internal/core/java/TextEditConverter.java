@@ -24,8 +24,6 @@ import org.eclipse.jdt.core.JavaModelException;
 import org.eclipse.jdt.internal.core.util.SimpleDocument;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.Document;
-import org.eclipse.lsp4j.TextDocumentEdit;
-import org.eclipse.lsp4j.VersionedTextDocumentIdentifier;
 import org.eclipse.lsp4jakarta.jdt.core.utils.IJDTUtils;
 import org.eclipse.text.edits.CopySourceEdit;
 import org.eclipse.text.edits.CopyTargetEdit;
@@ -75,12 +73,6 @@ public class TextEditConverter extends TextEditVisitor {
             this.source.accept(this);
         }
         return converted;
-    }
-
-    public TextDocumentEdit convertToTextDocumentEdit(int version) {
-        VersionedTextDocumentIdentifier identifier = new VersionedTextDocumentIdentifier(version);
-        identifier.setUri(uri);
-        return new TextDocumentEdit(identifier, this.convert());
     }
 
     /*

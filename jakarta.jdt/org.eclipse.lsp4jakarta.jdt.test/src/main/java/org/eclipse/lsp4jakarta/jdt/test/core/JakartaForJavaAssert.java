@@ -88,8 +88,9 @@ public class JakartaForJavaAssert {
             ca.setTitle(replaceNewLineCharacters(ca.getTitle()));
             List<Either<TextDocumentEdit, ResourceOperation>> tdes = ca.getEdit().getDocumentChanges();
             for (Either<TextDocumentEdit, ResourceOperation> tde : tdes) {
-                List<TextEdit> tes = tde.getLeft().getEdits();
-                for (TextEdit te : tes) {
+                List<?> tes = tde.getLeft().getEdits();
+                for (Object item : tes) {
+                    TextEdit te = item instanceof Either ? (TextEdit) ((Either<?, ?>) item).getLeft() : (TextEdit) item;
                     te.setNewText(replaceNewLineCharacters(te.getNewText()));
                 }
             }
@@ -103,6 +104,7 @@ public class JakartaForJavaAssert {
         }
     }
 
+    @SuppressWarnings({ "unchecked", "rawtypes" })
     public static CodeAction ca(String uri, String title, Diagnostic d, TextEdit... te) {
         CodeAction codeAction = new CodeAction();
         codeAction.setTitle(title);
@@ -110,7 +112,13 @@ public class JakartaForJavaAssert {
 
         VersionedTextDocumentIdentifier versionedTextDocumentIdentifier = new VersionedTextDocumentIdentifier(uri, 0);
 
-        TextDocumentEdit textDocumentEdit = new TextDocumentEdit(versionedTextDocumentIdentifier, Arrays.asList(te));
+        List eitherEdits = new java.util.ArrayList<>();
+        for (TextEdit t : te) {
+            eitherEdits.add(Either.forLeft(t));
+        }
+        TextDocumentEdit textDocumentEdit = new TextDocumentEdit();
+        textDocumentEdit.setTextDocument(versionedTextDocumentIdentifier);
+        textDocumentEdit.setEdits(eitherEdits);
         WorkspaceEdit workspaceEdit = new WorkspaceEdit(Arrays.asList(Either.forLeft(textDocumentEdit)));
         workspaceEdit.setChanges(Collections.emptyMap());
         codeAction.setEdit(workspaceEdit);

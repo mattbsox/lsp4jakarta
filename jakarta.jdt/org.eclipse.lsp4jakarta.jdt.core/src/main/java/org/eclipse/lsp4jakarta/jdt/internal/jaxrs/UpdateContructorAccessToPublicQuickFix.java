@@ -14,6 +14,7 @@ package org.eclipse.lsp4jakarta.jdt.internal.jaxrs;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -61,6 +62,9 @@ public class UpdateContructorAccessToPublicQuickFix implements IJavaCodeActionPa
     public List<? extends CodeAction> getCodeActions(JavaCodeActionContext context, Diagnostic diagnostic,
                                                      IProgressMonitor monitor) throws CoreException {
         ASTNode node = context.getCoveredNode();
+        if (node == null || !(node.getParent() instanceof MethodDeclaration)) {
+            return Collections.emptyList();
+        }
         MethodDeclaration parentNode = (MethodDeclaration) node.getParent();
         IMethodBinding parentMethod = parentNode.resolveBinding();
         List<CodeAction> codeActions = new ArrayList<>();
@@ -83,6 +87,9 @@ public class UpdateContructorAccessToPublicQuickFix implements IJavaCodeActionPa
     public CodeAction resolveCodeAction(JavaCodeActionResolveContext context) {
         CodeAction toResolve = context.getUnresolved();
         ASTNode node = context.getCoveredNode();
+        if (node == null || !(node.getParent() instanceof MethodDeclaration)) {
+            return toResolve;
+        }
         MethodDeclaration parentNode = (MethodDeclaration) node.getParent();
         IMethodBinding parentMethod = parentNode.resolveBinding();
         String label = getLabel();

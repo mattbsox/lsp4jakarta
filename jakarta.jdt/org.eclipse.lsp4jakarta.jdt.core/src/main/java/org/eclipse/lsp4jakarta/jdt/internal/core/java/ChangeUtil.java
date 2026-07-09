@@ -111,7 +111,16 @@ public class ChangeUtil {
             }
 
             VersionedTextDocumentIdentifier identifier = new VersionedTextDocumentIdentifier(uri, 0);
-            TextDocumentEdit documentEdit = new TextDocumentEdit(identifier, converter.convert());
+            List<org.eclipse.lsp4j.TextEdit> rawEdits = converter.convert();
+            List eitherEdits = new ArrayList<>();
+            for (org.eclipse.lsp4j.TextEdit te : rawEdits) {
+                eitherEdits.add(Either.forLeft(te));
+            }
+            TextDocumentEdit documentEdit = new TextDocumentEdit();
+            documentEdit.setTextDocument(identifier);
+            @SuppressWarnings("unchecked")
+            List<org.eclipse.lsp4j.TextEdit> edits = eitherEdits;
+            documentEdit.setEdits(edits);
             changes.add(Either.forLeft(documentEdit));
         } else {
 
